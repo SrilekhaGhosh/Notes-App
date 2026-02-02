@@ -82,24 +82,29 @@ import toast from "react-hot-toast";
 
 const VerifyMail = () => {
   const { token } = useParams();
+  console.log("Verification token:", token);
   const navigate = useNavigate();
-  const [status, setStatus] = useState("Verifying..."); // For showing dynamic status
+  const [status, setStatus] = useState("Verifying..."); 
 
   useEffect(() => {
     const verifyUser = async () => {
       try {
-        // Call backend to verify email
-        await axios.get(`http://localhost:7001/user/verify/${token}`);
+       
+        await axios.get(`http://localhost:7001/user/verify`,{
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
 
-        // Show success message
+      
         toast.success("Email verified successfully");
         setStatus("Email verified successfully! Redirecting to login...");
 
-        // Redirect after short delay so user can see the message
+        
         setTimeout(() => navigate("/login"), 2000);
       } catch (error) {
-        // Show error if token is invalid or expired
-        toast.error("Invalid or expired verification link");
+        
+        toast.error("Invalid or expired verification link", error.message);
         setStatus("Verification failed. Please try again.");
       }
     };

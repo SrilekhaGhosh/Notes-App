@@ -37,6 +37,7 @@ export const hasToken = async (req, res, next) => {
                     }
                     const existing = await sessionSchema.findOne({ userId: id })
                     if (existing) {
+                        req.user = { id }
                         req.userId = id
                         next()
                     } else {

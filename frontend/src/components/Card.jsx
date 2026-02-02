@@ -20,6 +20,7 @@ import { useState } from "react";
 import DeleteModal from "./DeleteModal";
 import { SlNote } from "react-icons/sl";
 import { Link } from "react-router-dom";
+import { MdDeleteOutline } from "react-icons/md";
 
 const Card = ({ title, description,id,getAll }) => {
 
@@ -40,12 +41,11 @@ const Card = ({ title, description,id,getAll }) => {
 
       
       <div className="flex justify-end gap-3 mt-auto">
-        <button className="px-3 py-1 text-sm rounded-md bg-red-500 text-white hover:bg-red-600" onClick={() => { setDelModel(true); setTodoId(id) }}>
-          Delete
-        </button>
+        <MdDeleteOutline className="  size-6 cursor-pointer  hover:text-red-600" onClick={() => { setDelModel(true); setTodoId(id) }}/>
+        
 
         <Link to={`/update/${id}`}>
-                        <SlNote className="size=5 cursor-pointer  hover:text-blue-600" />
+                        <SlNote className="size-5 cursor-pointer  hover:text-blue-600" />
 
                     </Link>
       </div>

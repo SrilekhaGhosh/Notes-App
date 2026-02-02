@@ -4,6 +4,8 @@ import jwt from "jsonwebtoken"
 import bcrypt from "bcrypt"
 import sessionSchema from "../models/sessionSchema.js";
 import { verifyMail } from "../emailVerify/verifyMail.js";
+import fs from "fs";
+
 
 export const register = async (req, res) => {
     try {
@@ -49,12 +51,12 @@ export const login = async (req, res) => {
             })
         } else {
             const passwordCheck = await bcrypt.compare(password, user.password)
-            if (!passwordCheck) {
+            if (!passwordCheck ) {
                 return res.status(400).json({
                     success: false,
                     message: "Incorrect Password"
                 })
-            } else if (passwordCheck ) {
+            } else if (passwordCheck && user.isVerified) {
                 await sessionSchema.findOneAndDelete({ userId: user._id })
                 await sessionSchema.create({ userId: user._id })
                 const accessToken = jwt.sign({ id: user._id }, process.env.SECRETKEY, {
@@ -111,3 +113,85 @@ export const logout = async (req, res) => {
         })
     }
 }
+
+export const updateUserProfile = async (req, res) => {
+  try {
+    const { userName } = req.body;
+
+    const user = await userSchema.findById(req.user.id);
+
+    if (!user) {
+      return res.status(404).json({
+        status: false,
+        message: "User Not Found"
+      });
+    }
+
+    // if image uploaded
+    if (req.file) {
+      const allowedType = ["image/jpeg", "image/png", "image/svg+xml"];
+
+      if (!allowedType.includes(req.file.mimetype)) {
+        return res.status(400).json({
+          status: false,
+          message: "File type not supported"
+        });
+      }
+
+      // delete old image
+      if (user.profileImage) {
+        const oldPath = `.${user.profileImage}`;
+        if (fs.existsSync(oldPath)) {
+          fs.unlinkSync(oldPath);
+        }
+      }
+
+      user.profileImage = `/upload/profiles/${req.file.filename}`;
+    }
+
+    // update username if provided
+    if (userName) {
+      user.userName = userName;
+    }
+
+    await user.save();
+
+    return res.status(200).json({
+      status: true,
+      message: "Profile Updated",
+      user
+    });
+
+  } catch (error) {
+    return res.status(500).json({
+      status: false,
+      message: error.message
+    });
+  }
+};
+
+export const getUserProfile = async (req, res) => {
+  try {
+    const userId = req.params.id;
+
+    const user = await userSchema.findById(userId);
+
+    if (!user) {
+      return res.status(404).json({
+        status: false,
+        message: "User Not Found"
+      });
+    }
+
+    return res.status(200).json({
+      status: true,
+      user
+    });
+
+  } catch (error) {
+    return res.status(500).json({
+      status: false,
+      message: error.message
+    });
+  }
+};

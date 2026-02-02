@@ -21,6 +21,10 @@ const userSchema = new mongoose.Schema({
         type: Boolean,
         default: false
     },
+      profileImage: {
+        type: String,
+        required: false
+    },
     token: {
         type: String,
         default: null
